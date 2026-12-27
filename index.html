@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مجموعة أدوات التشفير — RSA / DES / SHA-1</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --navy:#0f2a4d; --navy2:#1b4d8f; --teal:#0e7c66; --bg:#eef2f8;
+  --card:#ffffff; --line:#d9e2ef; --txt:#14202f; --muted:#5a6b82;
+  --ok:#0f7a4a; --bad:#b42318; --amber:#a45b06; --soft:#f5f8fd;
+}
+body{
+  font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--txt); direction:rtl;
+  font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate;letter-spacing:.2px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px 70px}
+
+/* ===== الغلاف ===== */
+.hero{
+  background:linear-gradient(135deg,#0b2140 0%,#123862 55%,#1b4d8f 100%);
+  color:#fff; padding:34px 0 30px; margin-bottom:0;
+  border-bottom:4px solid #f0b429;
+}
+.hero-inner{max-width:1180px;margin:0 auto;padding:0 22px;display:flex;gap:26px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{font-size:13px;letter-spacing:.3px;color:#bcd2ee;margin-bottom:6px}
+.hero h1{margin:0 0 6px;font-size:34px;line-height:1.3;font-weight:700}
+.hero .sub{margin:0;color:#d7e4f5;font-size:15px}
+.hero-meta{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 16px;font-size:13.5px;min-width:270px}
+.hero-meta div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
+.hero-meta span{color:#a9c4e4}
+.hero-meta b{font-weight:600}
+
+/* ===== التابات ===== */
+.tabs{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabs-inner{max-width:1180px;margin:0 auto;padding:10px 22px;display:flex;gap:10px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;
+  padding:8px 18px;font-size:14.5px;font-family:inherit;cursor:pointer;font-weight:600;
+  transition:.15s;
+}
+.tab:hover{background:var(--soft)}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* ===== كروت ===== */
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,42,77,.05)}
+.card h2{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy)}
+.card h3{margin:18px 0 8px;font-size:15.5px;color:var(--navy)}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:32px;padding:0 10px;border-radius:9px;background:#e8f0fb;color:var(--navy2);font-size:13.5px;font-weight:700;flex:none}
+p{margin:0 0 10px}
+.lead{color:#33455e;font-size:15px}
+.muted{color:var(--muted);font-size:13.5px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.mini{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px}
+.mini b{display:block;color:var(--navy);font-size:14px;margin-bottom:2px}
+
+/* ===== حقول ===== */
+.fields{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;color:var(--muted)}
+.field.wide{flex:1 1 320px}
+input,textarea{
+  font-family:inherit;font-size:15px;padding:9px 12px;border:1px solid #c9d6e7;border-radius:10px;
+  background:#fff;color:var(--txt);outline:none;min-width:130px;
+}
+input:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(27,77,143,.12)}
+input.hex,textarea.hex{font-family:"DejaVu Sans Mono",monospace;direction:ltr;text-align:left;letter-spacing:1px}
+textarea{resize:vertical;min-height:64px;width:100%}
+select{font-family:inherit;font-size:14.5px;padding:9px 12px;border:1px solid #c9d6e7;border-radius:10px;background:#fff;color:var(--txt);min-width:120px}
+.btn{
+  font-family:inherit;font-size:14.5px;font-weight:600;border:none;border-radius:11px;padding:10px 20px;
+  background:var(--navy);color:#fff;cursor:pointer;transition:.15s;
+}
+.btn:hover{background:var(--navy2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid #c3d2e6}
+.btn.ghost:hover{background:var(--soft)}
+.btn.teal{background:var(--teal)}
+.btn.teal:hover{background:#0b6753}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+/* ===== جداول ===== */
+.scroll{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+.scroll.tall{max-height:none}
+table.tbl td.wrap,table.tbl td.l.wrap{white-space:normal;text-align:right;min-width:200px;line-height:1.6}
+.hash{display:block;white-space:normal;word-break:break-all;direction:ltr;text-align:left;max-width:230px;font-size:11.5px;line-height:1.65}
+.verify-card{border-color:#c8e6d5;background:linear-gradient(180deg,#f7fdfa,#ffffff)}
+.verify-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px}
+.verify-line:last-child{margin-bottom:0}
+.verify-line .what{color:#2c3f58;font-weight:600;font-size:13.5px}
+.vd{font-size:13px;color:#41556f;line-height:1.9;margin:2px 0 4px}
+.vd .mono{font-size:12.5px;background:#eef3fa;border-radius:5px;padding:1px 5px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{background:#eef4fc;color:#24374f;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;white-space:nowrap;font-size:12.5px}
+table.tbl td{padding:6px 8px;border-bottom:1px solid #eef2f8;text-align:center;white-space:nowrap}
+table.tbl tr:last-child td{border-bottom:none}
+table.tbl tbody tr:nth-child(even){background:#fafcff}
+table.tbl td.l{text-align:right}
+table.tbl td .mono{font-size:12.5px}
+table.tbl.compact td,table.tbl.compact th{padding:5px 7px}
+.hl{background:#fff5d6!important}
+
+/* ===== نتائج ===== */
+.result{background:#f4fbf7;border:1px solid #c8e6d5;border-radius:12px;padding:14px 16px;margin-top:12px}
+.result .big{font-size:21px;font-weight:700;color:#0b5c3a;letter-spacing:1px}
+.result .lbl{font-size:12.5px;color:#3d6b56;margin-bottom:2px}
+.kv{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.kv div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13.5px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.kv span{color:var(--muted);font-size:12.5px}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pill.ok{background:#e4f6ec;color:var(--ok);border:1px solid #b9e3cb}
+.pill.bad{background:#fdeceb;color:var(--bad);border:1px solid #f3c3bf}
+.pill.wait{background:#fff6e5;color:var(--amber);border:1px solid #f0d9a8}
+.note{background:#fffaf0;border:1px solid #f0dcb0;border-radius:12px;padding:12px 15px;font-size:13.5px;color:#5c4415;margin-top:12px}
+.note b{color:#8a5a06}
+.warn{color:var(--bad);font-weight:600}
+.okline{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:13.5px;flex-wrap:wrap}
+.check{color:var(--ok);font-weight:700}
+code{background:#eef3fa;border-radius:6px;padding:1px 6px;font-family:"DejaVu Sans Mono",monospace;font-size:13px;direction:ltr;display:inline-block}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:13.5px}
+.flow .box{background:#eef4fc;border:1px solid #cfdff3;border-radius:10px;padding:6px 12px;font-weight:600;color:var(--navy)}
+.flow .arrow{color:#8aa3c2;font-size:17px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:22px 0 0}
+@media (max-width:720px){
+  .wrap{padding:0 12px 50px}
+  .hero{padding:24px 0 22px}
+  .hero-inner{padding:0 12px;gap:16px}
+  .hero h1{font-size:25px}
+  .hero .sub{font-size:13.5px}
+  .hero-meta{min-width:0;width:100%}
+  .tabs-inner{padding:8px 12px;gap:7px}
+  .tab{padding:7px 13px;font-size:13.5px}
+  .card{padding:15px 14px;border-radius:13px}
+  .card h2{font-size:16.5px}
+  .fields{gap:10px}
+  .field,.field.wide{flex:1 1 100%;min-width:0}
+  input,select{width:100%;min-width:0}
+  .kv div{max-width:100%;font-size:12.5px}
+  .result .big{font-size:17px}
+  table.tbl{font-size:12px}
+  table.tbl td.wrap,table.tbl td.l.wrap{min-width:130px}
+  .hash{max-width:150px}
+}
+@media print{
+  .tabs{display:none} .panel{display:block!important;page-break-after:always}
+  body{background:#fff} .card{box-shadow:none}
+}
+
+details.qa{border:1px solid var(--line);border-radius:12px;padding:10px 15px;margin-bottom:10px;background:var(--soft)}
+details.qa summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:14.5px}
+details.qa[open]{background:#fff;border-color:#c9d9ee}
+details.qa p{margin:9px 0 2px;font-size:13.5px;color:#31435c;line-height:1.85}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">مقدمة في الأمن السيبراني — الجزء العملي</div>
+      <h1>مجموعة أدوات التشفير</h1>
+      <p class="sub">RSA &middot; DES &middot; SHA-1 — شرح الخوارزمية وتشفير وفك تشفير، كله شغّال جوه المتصفح</p>
+    </div>
+    <div class="hero-meta">
+      <div><span>الطالب</span><b>موسى إبراهيم محمود موسى</b></div>
+      <div><span>الرقم الجامعي</span><b class="mono">240100265</b></div>
+      <div><span>إشراف</span><b>م. هاجر</b></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-tab="rsa">RSA</button>
+    <button class="tab" data-tab="des">DES</button>
+    <button class="tab" data-tab="sha1">SHA-1</button>
+    <button class="tab" data-tab="tests">الاختبارات</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<section class="panel active" id="panel-rsa">
+
+  <div class="card">
+    <h2><span class="num">RSA</span> الفكرة: مفتاح عام بيشفّر، ومفتاح خاص بيفك</h2>
+    <p class="lead">
+      RSA من نوع <b>التشفير غير المتماثل</b>: كل واحد عنده مفتاحين. <b>مفتاح عام</b> (n, e) بننشره لأي حد،
+      و<b>مفتاح خاص</b> (n, d) بيفضل معانا. اللي عايز يبعتلك رسالة بيشفّرها بمفتاحك العام،
+      ومحدش يقدر يرجّعها غيرك بمفتاحك الخاص.
+    </p>
+    <p>
+      الأمان كله واقف على حاجة واحدة: إحنا بننشر <span class="mono">n</span>، وصعب جدًا إن حد يرجّع
+      <span class="mono">n</span> لعواملها الأولية <span class="mono">p</span> و <span class="mono">q</span>.
+      ولو قدر، يقدر يحسب <span class="mono">φ(n)</span> ومنها يستخرج <span class="mono">d</span>.
+      عشان كده في الواقع بنستخدم أعداد أولية بطول 1024 بت وأكتر.
+    </p>
+    <div class="flow">
+      <span class="box"><span class="mono">p</span> و <span class="mono">q</span> (أوليان)</span><span class="arrow">←</span>
+      <span class="box">n = p × q</span><span class="arrow">←</span>
+      <span class="box">φ(n) = (p−1)(q−1)</span><span class="arrow">←</span>
+      <span class="box">e , d</span>
+    </div>
+    <div class="grid3">
+      <div class="mini"><b>المفتاح العام</b> (n, e) — بيشفّر بس، ينفع ننشره للناس</div>
+      <div class="mini"><b>المفتاح الخاص</b> (n, d) — بيفك التشفير، ومينفعش يطلع بره</div>
+      <div class="mini"><b>العلاقة بينهم</b> e × d ≡ 1 (mod φ(n)) — ودي اللي بتخلي الفك ممكن</div>
+    </div>
+    <div class="note">الأرقام هنا صغيرة عشان تشوفها وتتحسب قدامك. نفس الخطوات بالحرف هي اللي بتحصل في RSA الحقيقي، بس بأعداد أطول بكتير.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span> توليد المفاتيح من عددين أوليين</h2>
+    <div class="fields">
+      <div class="field"><label>p (عدد أولي)</label><input id="rsa-p" class="hex" value="1009"></div>
+      <div class="field"><label>q (عدد أولي)</label><input id="rsa-q" class="hex" value="1013"></div>
+      <div class="field"><label>e (أولي مع φ)</label><input id="rsa-e" class="hex" value="65537"></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="rsa-gen">توليد المفاتيح</button></div>
+    <div id="rsa-keys"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span> التشفير بالمفتاح العام</h2>
+    <p>الرسالة بتتقسم حروف، وكل حرف بناخد كوده <span class="mono">m</span> وبنشفّره:
+      <code>c = m<sup>e</sup> mod n</code></p>
+    <div class="fields">
+      <div class="field wide"><label>الرسالة</label><input id="rsa-msg" value="HI"></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="rsa-enc">تشفير الرسالة</button></div>
+    <div id="rsa-enc-out"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span> فك التشفير بالمفتاح الخاص</h2>
+    <p>بنجيب كل رقم مشفّر <span class="mono">c</span> ونرجّعه للحرف:
+      <code>m = c<sup>d</sup> mod n</code></p>
+    <div class="btnrow"><button class="btn teal" id="rsa-dec">فك التشفير</button></div>
+    <div id="rsa-dec-out"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">؟</span> إيه اللي جوه <span class="mono">m<sup>e</sup> mod n</span>؟ (الضرب المربّع المتكرر)</h2>
+    <p class="muted">المعالج مش بيضرب <span class="mono">m</span> في نفسها <span class="mono">e</span> مرة — ده مستحيل مع أعداد كبيرة.
+      بيحوّل <span class="mono">e</span> لثنائي، وكل خطوة بيتربّع ويضرب بس لو البت = 1.</p>
+    <div id="rsa-trace"></div>
+  </div>
+
+  <div class="card verify-card">
+    <h2><span class="num">✓</span> تحقق — قيمة معروفة</h2>
+    <div id="verify-rsa"></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-des">
+  <div class="card">
+    <h2><span class="num">DES</span> الفكرة: نفس المفتاح بيشفّر ويفك</h2>
+    <p class="lead">
+      DES تشفير <b>متماثل</b> (Symmetric): مفتاح واحد سري بيستخدم في الاتجاهين. بيشتغل على
+      <b>بلوك 64 بت</b> (16 خانة hex) بمفتاح 64 بت، بس 8 بت منهم بت-check parity فالفعّال 56 بت.
+    </p>
+    <p>البلوك بيمر على 3 مراحل:</p>
+    <div class="flow">
+      <span class="box">البلوك 64 بت</span><span class="arrow">←</span>
+      <span class="box">تبديل أولي IP</span><span class="arrow">←</span>
+      <span class="box">16 جولة Feistel</span><span class="arrow">←</span>
+      <span class="box">تبديل نهائي FP</span><span class="arrow">←</span>
+      <span class="box">البلوك المشفّر</span>
+    </div>
+    <p>
+      في كل جولة البلوك بينقسم نصين: <span class="mono">L</span> و <span class="mono">R</span>.
+      بناخد <span class="mono">R</span> نوسّعها من 32 لـ 48 بت بجدول <span class="mono">E</span>،
+      نعمل XOR مع المفتاح الفرعي <span class="mono">K</span>،
+      نقسّم الناتج 8 مجموعات كل واحدة 6 بت تدخل <b>S-box</b> فتخرج 4 بت،
+      نجمع 32 بت ونعدّيهم على تبديل <span class="mono">P</span>، وبعدين XOR مع <span class="mono">L</span>.
+    </p>
+    <div class="grid3">
+      <div class="mini"><b>التبديلات (P)</b> بتخلط ترتيب البتات — عندنا IP و FP و E و P و PC1 و PC2</div>
+      <div class="mini"><b>S-boxes</b> هي مصدر الأمان الحقيقي: تحويل غير خطي، 6 بت داخل و4 بت خارج</div>
+      <div class="mini"><b>المفتاح الفرعي</b> بيتولد لكل جولة من المفتاح الأصلي (Key Schedule)</div>
+    </div>
+    <div class="note">DES اتكسر بالقوة الغاشمة (56 بت بس)، واتعوّض بـ 3DES و AES. بس هو الأساس اللي بيتشرح عليه بناء أي block cipher.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span> التشفير</h2>
+    <div class="fields">
+      <div class="field"><label>المفتاح (16 خانة hex)</label><input id="des-key" class="hex" value="133457799BBCDFF1" maxlength="16"></div>
+      <div class="field"><label>البلوك العادي (16 خانة hex)</label><input id="des-pt" class="hex" value="0123456789ABCDEF" maxlength="16"></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="des-enc">تشفير البلوك</button></div>
+    <div id="des-enc-out"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span> فك التشفير (نفس المفتاح، وترتيب المفاتيح الفرعية بالعكس)</h2>
+    <div class="fields">
+      <div class="field"><label>البلوك المشفّر (16 خانة hex)</label><input id="des-ct" class="hex" value="85E813540F0AB405" maxlength="16"></div>
+    </div>
+    <div class="btnrow"><button class="btn teal" id="des-dec">فك التشفير</button></div>
+    <div id="des-dec-out"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span> جدول المفاتيح — Key Schedule</h2>
+    <p class="muted">المفتاح 64 بت بينزل لـ 56 بـ <span class="mono">PC-1</span>، بينقسم نصين C و D (28 بت لكل واحد)،
+      وكل جولة الاتنين بيتزحزحوا يسار (1 أو 2 بت) ونتيجة دمجهم بتعدّي على <span class="mono">PC-2</span> فتطلع 48 بت = المفتاح الفرعي.</p>
+    <div id="des-ks"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span> الجولات الـ16 — Feistel</h2>
+    <div id="des-rounds"></div>
+    <h3>تفاصيل جولة واحدة</h3>
+    <div class="fields"><div class="field"><label>اختار الجولة</label><select id="des-round-pick"></select></div></div>
+    <div id="des-detail"></div>
+  </div>
+
+  <div class="card verify-card">
+    <h2><span class="num">✓</span> تحقق — Test Vector منشور</h2>
+    <div id="verify-des"></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-sha1">
+  <div class="card">
+    <h2><span class="num">SHA-1</span> الفكرة: بصمة رقمية 160 بت، في اتجاه واحد</h2>
+    <p class="lead">
+      SHA-1 دالة <b>هاش</b> مش تشفير. بتاخد أي رسالة بأي طول، وتطلع بصمة ثابتة
+      <b>160 بت</b> (20 بايت = 40 خانة hex). نفس الرسالة دايمًا بتطلع نفس البصمة،
+      وأي تغيير ولو حرف واحد بيغيّر البصمة كلها.
+    </p>
+    <p>
+      مفيش مفتاح، ومفيش فك تشفير: العملية <b>في اتجاه واحد</b>. اللي بيخلّيها كده إنها بتضيّع معلومات:
+      عدد لا نهائي من الرسائل ممكن يطلعوا نفس البصمة (بس إيجادهم صعب)، ومفيش طريقة ترجع من 160 بت لرسالة أصلية.
+    </p>
+    <div class="flow">
+      <span class="box">الرسالة</span><span class="arrow">←</span>
+      <span class="box">Padding لـ 512 بت</span><span class="arrow">←</span>
+      <span class="box">80 جولة</span><span class="arrow">←</span>
+      <span class="box">5 متغيرات H0..H4</span><span class="arrow">←</span>
+      <span class="box">البصمة 160 بت</span>
+    </div>
+    <div class="grid3">
+      <div class="mini"><b>الاستخدام</b> تخزين كلمات السر، التوقيعات الرقمية، التحقق من سلامة الملفات</div>
+      <div class="mini"><b>ليه مش تشفير</b> مفيش مفتاح، ومفيش عملية عكسية — البصمة مش بتحتوي الرسالة</div>
+      <div class="mini"><b>تحذير</b> SHA-1 بقى مكسور نظريًا (تصادمات)، والآمن حاليًا SHA-256</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1</span> احسب بصمة رسالة</h2>
+    <div class="fields">
+      <div class="field wide"><label>الرسالة</label><input id="sha-msg" value="abc"></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="sha-run">احسب SHA-1</button></div>
+    <div id="sha-out"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span> الخطوة الأولى: الـ Padding</h2>
+    <p class="muted">بنضيف بت واحد <span class="mono">1</span> وبعده أصفار لحد ما الطول يبقى 448 بت (mod 512)،
+      وبعدين 64 بت فيها طول الرسالة الأصلي بالبت. النتيجة بتبقى مضاعفات 512.</p>
+    <div id="sha-pad"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span> الـ80 جولة</h2>
+    <p class="muted">خمس متغيرات <span class="mono">A,B,C,D,E</span> بتتحدّث كل جولة:
+      <code>T = ROTL5(A) + f(B,C,D) + E + K + W[t]</code>، وبعدين المتغيرات بتتحرك.
+      الدالة <span class="mono">f</span> و الثابت <span class="mono">K</span> بيتغيروا كل 20 جولة.</p>
+    <div id="sha-rounds"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span> «فك التشفير» هنا معناه: التحقق</h2>
+    <p>
+      مفيش فك لبصمة SHA-1. اللي بيحصل في الواقع إننا بنعيد الحساب ونقارن:
+      لو البصمتين متساويين، يبقى الرسالة زي ما هي. جرّب بنفسك: اكتب نفس النص في الخانتين، وبعدين غيّر حرف واحد.
+    </p>
+    <div class="fields">
+      <div class="field wide"><label>النص الأول</label><input id="sha-a" value="hello mousa"></div>
+      <div class="field wide"><label>النص الثاني</label><input id="sha-b" value="hello mousa"></div>
+    </div>
+    <div class="btnrow"><button class="btn teal" id="sha-cmp">قارن البصمتين</button></div>
+    <div id="sha-cmp-out"></div>
+  </div>
+
+  <div class="card verify-card">
+    <h2><span class="num">✓</span> تحقق — قيمة معروفة</h2>
+    <div id="verify-sha1"></div>
+  </div>
+</section>
+
+<section class="panel" id="panel-tests">
+  <div class="card">
+    <h2><span class="num">✓</span> تحقق من صحة التنفيذ — Test Vectors منشورة</h2>
+    <p class="lead">دي قيم معروفة ومنشورة عالميًا لأي تنفيذ صحيح للخوارزميات التلاتة. أي تنفيذ بيطلع نفس الأرقام دي يبقى مظبوط.</p>
+    <div class="btnrow"><button class="btn" id="run-tests">إعادة تشغيل الاختبارات</button></div>
+    <div id="tests-out"></div>
+  </div>
+  <div class="card">
+    <h2><span class="num">؟</span> أسئلة سريعة للشفوي</h2>
+    <div id="qa"></div>
+  </div>
+</section>
+
+<footer>مجموعة أدوات التشفير — RSA / DES / SHA-1 — صفحة واحدة، مفيش إنترنت ومفيش مكتبات خارجية<br>افتح الملف بدبل كليك في أي متصفح (Chrome أو Edge أو Firefox) — مفيش أي تثبيت.</footer>
+</div>
+
+<script>
+/* ================= أدوات مساعدة على البتات ================= */
+function hexToBits(hex){
+  const bits=[];
+  for(const ch of hex.replace(/[^0-9a-fA-F]/g,'')){
+    const v=parseInt(ch,16);
+    bits.push((v>>3)&1,(v>>2)&1,(v>>1)&1,v&1);
+  }
+  return bits;
+}
+function bitsToHex(bits){
+  let h='';
+  for(let i=0;i<bits.length;i+=4){
+    h += ((bits[i]<<3)|(bits[i+1]<<2)|(bits[i+2]<<1)|bits[i+3]).toString(16);
+  }
+  return h.toUpperCase();
+}
+function bitsToBin(bits){ return bits.join(''); }
+function permute(bits,table){ return table.map(p=>bits[p-1]); }
+function xorBits(a,b){ return a.map((v,i)=>v^b[i]); }
+
+/* ================= DES ================= */
+const DES = (function(){
+  const IP=[58,50,42,34,26,18,10,2,60,52,44,36,28,20,12,4,62,54,46,38,30,22,14,6,64,56,48,40,32,24,16,8,
+            57,49,41,33,25,17,9,1,59,51,43,35,27,19,11,3,61,53,45,37,29,21,13,5,63,55,47,39,31,23,15,7];
+  const FP=[40,8,48,16,56,24,64,32,39,7,47,15,55,23,63,31,38,6,46,14,54,22,62,30,37,5,45,13,53,21,61,29,
+            36,4,44,12,52,20,60,28,35,3,43,11,51,19,59,27,34,2,42,10,50,18,58,26,33,1,41,9,49,17,57,25];
+  const E=[32,1,2,3,4,5,4,5,6,7,8,9,8,9,10,11,12,13,12,13,14,15,16,17,16,17,18,19,20,21,20,21,22,23,24,25,24,25,26,27,28,29,28,29,30,31,32,1];
+  const P=[16,7,20,21,29,12,28,17,1,15,23,26,5,18,31,10,2,8,24,14,32,27,3,9,19,13,30,6,22,11,4,25];
+  const PC1=[57,49,41,33,25,17,9,1,58,50,42,34,26,18,10,2,59,51,43,35,27,19,11,3,60,52,44,36,
+             63,55,47,39,31,23,15,7,62,54,46,38,30,22,14,6,61,53,45,37,29,21,13,5,28,20,12,4];
+  const PC2=[14,17,11,24,1,5,3,28,15,6,21,10,23,19,12,4,26,8,16,7,27,20,13,2,
+             41,52,31,37,47,55,30,40,51,45,33,48,44,49,39,56,34,53,46,42,50,36,29,32];
+  const SHIFTS=[1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1];
+  const S=[
+    [[14,4,13,1,2,15,11,8,3,10,6,12,5,9,0,7],[0,15,7,4,14,2,13,1,10,6,12,11,9,5,3,8],[4,1,14,8,13,6,2,11,15,12,9,7,3,10,5,0],[15,12,8,2,4,9,1,7,5,11,3,14,10,0,6,13]],
+    [[15,1,8,14,6,11,3,4,9,7,2,13,12,0,5,10],[3,13,4,7,15,2,8,14,12,0,1,10,6,9,11,5],[0,14,7,11,10,4,13,1,5,8,12,6,9,3,2,15],[13,8,10,1,3,15,4,2,11,6,7,12,0,5,14,9]],
+    [[10,0,9,14,6,3,15,5,1,13,12,7,11,4,2,8],[13,7,0,9,3,4,6,10,2,8,5,14,12,11,15,1],[13,6,4,9,8,15,3,0,11,1,2,12,5,10,14,7],[1,10,13,0,6,9,8,7,4,15,14,3,11,5,2,12]],
+    [[7,13,14,3,0,6,9,10,1,2,8,5,11,12,4,15],[13,8,11,5,6,15,0,3,4,7,2,12,1,10,14,9],[10,6,9,0,12,11,7,13,15,1,3,14,5,2,8,4],[3,15,0,6,10,1,13,8,9,4,5,11,12,7,2,14]],
+    [[2,12,4,1,7,10,11,6,8,5,3,15,13,0,14,9],[14,11,2,12,4,7,13,1,5,0,15,10,3,9,8,6],[4,2,1,11,10,13,7,8,15,9,12,5,6,3,0,14],[11,8,12,7,1,14,2,13,6,15,0,9,10,4,5,3]],
+    [[12,1,10,15,9,2,6,8,0,13,3,4,14,7,5,11],[10,15,4,2,7,12,9,5,6,1,13,14,0,11,3,8],[9,14,15,5,2,8,12,3,7,0,4,10,1,13,11,6],[4,3,2,12,9,5,15,10,11,14,1,7,6,0,8,13]],
+    [[4,11,2,14,15,0,8,13,3,12,9,7,5,10,6,1],[13,0,11,7,4,9,1,10,14,3,5,12,2,15,8,6],[1,4,11,13,12,3,7,14,10,15,6,8,0,5,9,2],[6,11,13,8,1,4,10,7,9,5,0,15,14,2,3,12]],
+    [[13,2,8,4,6,15,11,1,10,9,3,14,5,0,12,7],[1,15,13,8,10,3,7,4,12,5,6,11,0,14,9,2],[7,11,4,1,9,12,14,2,0,6,10,13,15,3,5,8],[2,1,14,7,4,10,8,13,15,12,9,0,3,5,6,11]]
+  ];
+
+  function keySchedule(keyBits){
+    const k56=permute(keyBits,PC1);
+    let C=k56.slice(0,28), D=k56.slice(28);
+    const out=[];
+    for(let i=0;i<16;i++){
+      const s=SHIFTS[i];
+      C=C.slice(s).concat(C.slice(0,s));
+      D=D.slice(s).concat(D.slice(0,s));
+      const K=permute(C.concat(D),PC2);
+      out.push({round:i+1,shift:s,C:bitsToHex(C),D:bitsToHex(D),K:K,Khex:bitsToHex(K)});
+    }
+    return out;
+  }
+
+  function feistel(R,K){
+    const ER=permute(R,E);
+    const x=xorBits(ER,K);
+    const boxes=[]; const joined=[];
+    for(let i=0;i<8;i++){
+      const g=x.slice(i*6,i*6+6);
+      const row=(g[0]<<1)|g[5];
+      const col=(g[1]<<3)|(g[2]<<2)|(g[3]<<1)|g[4];
+      const val=S[i][row][col];
+      boxes.push({box:i+1,input:g.join(''),row:row,col:col,val:val,out:val.toString(2).padStart(4,'0')});
+      joined.push((val>>3)&1,(val>>2)&1,(val>>1)&1,val&1);
+    }
+    const p=permute(joined,P);
+    return {ER:ER,x:x,boxes:boxes,joined:joined,p:p};
+  }
+
+  function crypt(blockHex,keyHex,decrypt){
+    const keyBits=hexToBits(keyHex);
+    const dataBits=hexToBits(blockHex);
+    const ks=keySchedule(keyBits);
+    const order=decrypt?ks.slice().reverse():ks;
+    const ip=permute(dataBits,IP);
+    let L=ip.slice(0,32), R=ip.slice(32);
+    const rounds=[];
+    for(let i=0;i<16;i++){
+      const f=feistel(R,order[i].K);
+      const newR=xorBits(L,f.p);
+      rounds.push({
+        round:i+1, subkeyRound:order[i].round,
+        L:bitsToHex(L), R:bitsToHex(R),
+        ER:bitsToHex(f.ER), K:order[i].Khex, x:bitsToHex(f.x),
+        boxes:f.boxes, joined:bitsToHex(f.joined), p:bitsToHex(f.p),
+        newR:bitsToHex(newR), nextL:bitsToHex(R)
+      });
+      L=R; R=newR;
+    }
+    const pre=permute(R.concat(L),FP);
+    return {out:bitsToHex(pre), rounds:rounds, keys:ks, ip:bitsToHex(ip), swapped:bitsToHex(R.concat(L))};
+  }
+
+  return {
+    keySchedule:keySchedule,
+    encrypt:function(ptHex,keyHex){ return crypt(ptHex,keyHex,false); },
+    decrypt:function(ctHex,keyHex){ return crypt(ctHex,keyHex,true); },
+    tables:{IP:IP,FP:FP,E:E,P:P,PC1:PC1,PC2:PC2,S:S}
+  };
+})();
+
+/* ================= SHA-1 ================= */
+const SHA1 = (function(){
+  function rotl(x,n){ return ((x<<n)|(x>>>(32-n)))>>>0; }
+  function hash(msg){
+    const bytes=Array.from(new TextEncoder().encode(msg));
+    const bitLen=bytes.length*8;
+    const padded=bytes.slice();
+    padded.push(0x80);
+    while(padded.length%64!==56) padded.push(0);
+    const hi=Math.floor(bitLen/4294967296)>>>0;
+    const lo=bitLen>>>0;
+    padded.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255);
+    padded.push((lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+
+    let h0=0x67452301,h1=0xEFCDAB89,h2=0x98BADCFE,h3=0x10325476,h4=0xC3D2E1F0;
+    const init={h0:h0,h1:h1,h2:h2,h3:h3,h4:h4};
+    const allRounds=[]; const blocks=[];
+    for(let off=0;off<padded.length;off+=64){
+      const chunk=padded.slice(off,off+64);
+      const w=new Uint32Array(80);
+      for(let i=0;i<16;i++) w[i]=((chunk[i*4]<<24)|(chunk[i*4+1]<<16)|(chunk[i*4+2]<<8)|chunk[i*4+3])>>>0;
+      for(let i=16;i<80;i++) w[i]=rotl((w[i-3]^w[i-8]^w[i-14]^w[i-16])>>>0,1);
+      let a=h0,b=h1,c=h2,d=h3,e=h4;
+      const blockRounds=[];
+      for(let i=0;i<80;i++){
+        let f,k;
+        if(i<20){ f=(b&c)|((~b)&d); k=0x5A827999; }
+        else if(i<40){ f=b^c^d; k=0x6ED9EBA1; }
+        else if(i<60){ f=(b&c)|(b&d)|(c&d); k=0x8F1BBCDC; }
+        else { f=b^c^d; k=0xCA62C1D6; }
+        const temp=(rotl(a,5)+ (f>>>0) + e + k + w[i])>>>0;
+        e=d; d=c; c=rotl(b,30); b=a; a=temp;
+        blockRounds.push({t:i+1,W:w[i],K:k,A:a,B:b,C:c,D:d,E:e,f:f>>>0});
+      }
+      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0; h4=(h4+e)>>>0;
+      blocks.push({bytes:chunk,rounds:blockRounds});
+      allRounds.push(blockRounds);
+    }
+    const words=[h0,h1,h2,h3,h4];
+    const digest=words.map(x=>x.toString(16).padStart(8,'0')).join('');
+    return {
+      digest:digest, words:words, init:init,
+      bitLen:bitLen, padded:padded, blocks:blocks, rounds:allRounds,
+      digestBin:words.map(x=>x.toString(2).padStart(32,'0')).join('')
+    };
+  }
+  return {hash:hash};
+})();
+
+/* ================= RSA ================= */
+const RSA = (function(){
+  function modPow(base,exp,mod){
+    const bits=exp.toString(2);
+    let r=1n;
+    const steps=[];
+    for(let i=0;i<bits.length;i++){
+      const before=r;
+      const sq=(r*r)%mod;
+      const mul=(bits[i]==='1');
+      const rNew=mul?(sq*base)%mod:sq;
+      steps.push({i:i+1,bit:bits[i],before:before.toString(),squared:sq.toString(),mul:mul,result:rNew.toString()});
+      r=rNew;
+    }
+    return {value:r,steps:steps};
+  }
+  function modPowValue(base,exp,mod){ return modPow(base,exp,mod).value; }
+  function egcd(a,b){
+    let old_r=a,r=b,old_s=1n,s=0n,old_t=0n,t=1n;
+    while(r!==0n){
+      const q=old_r/r;
+      [old_r,r]=[r,old_r-q*r];
+      [old_s,s]=[s,old_s-q*s];
+      [old_t,t]=[t,old_t-q*t];
+    }
+    return {g:old_r,x:old_s,y:old_t};
+  }
+  function modInverse(a,m){
+    const r=egcd(((a%m)+m)%m,m);
+    if(r.g!==1n) return null;
+    return ((r.x%m)+m)%m;
+  }
+  function isPrime(n){
+    if(n<2n) return false;
+    const small=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+    for(const p of small){ if(n===p) return true; if(n%p===0n) return false; }
+    let d=n-1n, r=0n;
+    while(d%2n===0n){ d/=2n; r+=1n; }
+    const bases=[2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+    for(const a of bases){
+      if(a>=n-1n) continue;
+      let x=modPowValue(a,d,n);
+      if(x===1n||x===n-1n) continue;
+      let ok=false;
+      for(let i=1n;i<r;i++){
+        x=(x*x)%n;
+        if(x===n-1n){ ok=true; break; }
+      }
+      if(!ok) return false;
+    }
+    return true;
+  }
+  function gcd(a,b){ while(b){ [a,b]=[b,a%b]; } return a; }
+
+  function buildKeys(p,q,e){
+    const P=BigInt(p), Q=BigInt(q), E=BigInt(e);
+    const n=P*Q;
+    const phi=(P-1n)*(Q-1n);
+    if(E<=1n||E>=phi) return {error:'لازم يكون 1 < e < φ(n)'};
+    if(gcd(E,phi)!==1n) return {error:'e لازم يكون أولي مع φ(n) — جرّب 3 أو 17 أو 65537'};
+    const d=modInverse(E,phi);
+    if(d===null) return {error:'مفيش مقلوب ضربي لـ e — غيّر e'};
+    return {p:P,q:Q,n:n,phi:phi,e:E,d:d};
+  }
+
+  function encryptText(text,keys){
+    const chars=Array.from(text);
+    const rows=[];
+    for(const ch of chars){
+      const cp=ch.codePointAt(0);
+      const m=BigInt(cp);
+      if(m>=keys.n) return {error:'حرف «'+ch+'» رقمه '+cp+' أكبر من n = '+keys.n.toString()+' — كبّر الأعداد الأولية'};
+      const enc=modPow(m,keys.e,keys.n);
+      rows.push({ch:ch,code:cp,m:m.toString(),c:enc.value.toString(),steps:enc.steps});
+    }
+    return {rows:rows};
+  }
+  function decryptRows(rows,keys){
+    return rows.map(r=>{
+      const c=BigInt(r.c);
+      const dec=modPow(c,keys.d,keys.n);
+      return {c:r.c,m:dec.value.toString(),ch:String.fromCodePoint(Number(dec.value)),steps:dec.steps};
+    });
+  }
+  return {buildKeys:buildKeys,encryptText:encryptText,decryptRows:decryptRows,modPow:modPow,modInverse:modInverse,isPrime:isPrime,gcd:gcd};
+})();
+
+window.KIT={DES:DES,SHA1:SHA1,RSA:RSA,hexToBits:hexToBits,bitsToHex:bitsToHex};
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const $=function(id){ return document.getElementById(id); };
+  const esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
+  const M=function(s){ return '<span class="mono">'+s+'</span>'; };
+  const hexPair=function(h){ return h.replace(/(.{8})/g,'$1 ').trim(); };
+
+  function tbl(headers,rows,cls){
+    let h='<div class="scroll"><table class="tbl '+(cls||'')+'"><thead><tr>';
+    headers.forEach(function(x){ h+='<th>'+x+'</th>'; });
+    h+='</tr></thead><tbody>';
+    rows.forEach(function(r){
+      h+='<tr>';
+      r.forEach(function(c){ h+='<td>'+(c===null||c===undefined?'':c)+'</td>'; });
+      h+='</tr>';
+    });
+    return h+'</tbody></table></div>';
+  }
+  function errBox(msg){ return '<div class="result" style="background:#fdeceb;border-color:#f3c3bf"><b class="warn">خطأ:</b> '+msg+'</div>'; }
+  function pill(ok,text){ return '<span class="pill '+(ok?'ok':'bad')+'">'+(ok?'✓ ':'✗ ')+text+'</span>'; }
+
+  /* ================= التابات ================= */
+  const tabs=document.querySelectorAll('.tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(x){ x.classList.toggle('active',x===t); });
+      document.querySelectorAll('.panel').forEach(function(p){
+        p.classList.toggle('active',p.id==='panel-'+t.dataset.tab);
+      });
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  /* ================= RSA ================= */
+  const rsa={keys:null,enc:null,plain:''};
+
+  function rsaGen(){
+    const pv=$('rsa-p').value.trim(), qv=$('rsa-q').value.trim(), ev=$('rsa-e').value.trim();
+    if(!/^\d+$/.test(pv)||!/^\d+$/.test(qv)||!/^\d+$/.test(ev)){ $('rsa-keys').innerHTML=errBox('لازم تكتب أعداد صحيحة موجبة في الخانات التلاتة.'); return; }
+    if(pv.length>12||qv.length>12){ $('rsa-keys').innerHTML=errBox('خلّي p و q أصغر من 12 رقم عشان الحساب يظهر بسرعة على الشاشة.'); return; }
+    const P=BigInt(pv), Q=BigInt(qv);
+    if(P<2n||Q<2n){ $('rsa-keys').innerHTML=errBox('p و q لازم يكونوا أكبر من 1.'); return; }
+    if(!RSA.isPrime(P)||!RSA.isPrime(Q)){ $('rsa-keys').innerHTML=errBox('العدد '+(RSA.isPrime(P)?'q':'p')+' مش أولي. جرّب 1009 و 1013.'); return; }
+    if(P===Q){ $('rsa-keys').innerHTML=errBox('p و q لازم يكونوا مختلفين.'); return; }
+    const k=RSA.buildKeys(pv,qv,ev);
+    if(k.error){ $('rsa-keys').innerHTML=errBox(k.error); return; }
+    rsa.keys=k; rsa.enc=null;
+
+    const rows=[
+      ['p','<span class="mono">'+k.p+'</span>','عدد أولي (سري)'],
+      ['q','<span class="mono">'+k.q+'</span>','عدد أولي (سري)'],
+      ['n','<span class="mono">'+k.n+'</span>','n = p × q &nbsp;— ده اللي بينشر'],
+      ['φ(n)','<span class="mono">'+k.phi+'</span>','(p − 1) × (q − 1) &nbsp;— سري'],
+      ['e','<span class="mono">'+k.e+'</span>','أولي مع φ(n) &nbsp;— بينشر'],
+      ['d','<span class="mono">'+k.d+'</span>','d = e⁻¹ mod φ(n) &nbsp;— سري']
+    ];
+    const check=(k.e*k.d)%k.phi;
+    $('rsa-keys').innerHTML =
+      tbl(['الرمز','القيمة','إزاي طلعت'],rows)+
+      '<div class="result">'+
+        '<div class="lbl">المفتاح العام (ينفع ننشره)</div>'+
+        '<div class="big mono" style="font-size:17px">( n = '+k.n+', e = '+k.e+' )</div>'+
+        '<div class="lbl" style="margin-top:10px">المفتاح الخاص (يفضل معانا)</div>'+
+        '<div class="big mono" style="font-size:17px">( n = '+k.n+', d = '+k.d+' )</div>'+
+      '</div>'+
+      '<div class="okline">'+pill(check===1n,'e × d mod φ(n) = '+check+'  ← لازم تساوي 1')+
+      '<span class="muted">يعني أي حاجة نشفّرها بـ e ترجع بـ d.</span></div>';
+  }
+
+  function rsaEnc(){
+    if(!rsa.keys){ $('rsa-enc-out').innerHTML=errBox('اعمل المفاتيح الأول (خطوة 1).'); return; }
+    const msg=$('rsa-msg').value;
+    if(msg.length===0){ $('rsa-enc-out').innerHTML=errBox('اكتب رسالة.'); return; }
+    const res=RSA.encryptText(msg,rsa.keys);
+    if(res.error){ $('rsa-enc-out').innerHTML=errBox(res.error); return; }
+    rsa.enc=res; rsa.plain=msg;
+    const rows=res.rows.map(function(r){
+      return [ (r.ch===' '?'(مسافة)':'<b>'+esc(r.ch)+'</b>'), '<span class="mono">'+r.code+'</span>',
+               '<span class="mono">'+r.c+'</span>' ];
+    });
+    const cipher=res.rows.map(function(r){ return r.c; }).join(' ');
+    $('rsa-enc-out').innerHTML =
+      tbl(['الحرف','الكود m (قبل التشفير)','c = m^e mod n (بعد التشفير)'],rows)+
+      '<div class="result"><div class="lbl">النص المشفّر (الأرقام اللي بتتبعت)</div>'+
+      '<div class="big mono" style="font-size:18px;line-height:1.9">'+cipher+'</div></div>';
+
+    const first=res.rows[0];
+    const eBits=rsa.keys.e.toString(2);
+    const trace=first.steps.map(function(st){
+      return ['<span class="mono">'+st.i+'</span>','<span class="mono">'+st.bit+'</span>',
+              '<span class="mono">'+st.before+'</span>',
+              '<span class="mono">'+st.squared+'</span>',
+              (st.mul?'نضرب في m':'منضربش'),
+              '<span class="mono">'+st.result+'</span>'];
+    });
+    $('rsa-trace').innerHTML =
+      '<p class="muted">مثال: تشفير أول حرف <b>'+esc(first.ch)+'</b> معناه نحسب '+
+      M(first.m+'^'+rsa.keys.e+' mod '+rsa.keys.n)+'. الخوارزمية بتمشي على بتات الأس من الشمال لليمين: '+
+      'كل خطوة بتربّع الناتج، ولو البت = 1 بتضرب كمان في m. الأس e بالثنائي = '+
+      M(eBits)+' ('+eBits.length+' بت) فبنعمل '+eBits.length+' خطوة بس بدل '+rsa.keys.e+' ضربة.</p>'+
+      tbl(['الخطوة','بت e','r قبل','r² mod n','× m','الناتج r'],trace,'compact');
+  }
+
+  function rsaDec(){
+    if(!rsa.enc){ $('rsa-dec-out').innerHTML=errBox('شفّر رسالة الأول (خطوة 2).'); return; }
+    const res=RSA.decryptRows(rsa.enc.rows,rsa.keys);
+    const rows=res.map(function(r){
+      return ['<span class="mono">'+r.c+'</span>','<span class="mono">'+r.m+'</span>','<b>'+esc(r.ch)+'</b>'];
+    });
+    const text=res.map(function(r){ return r.ch; }).join('');
+    const ok=text===rsa.plain;
+    $('rsa-dec-out').innerHTML =
+      tbl(['c (المشفّر)','m = c^d mod n','الحرف'],rows)+
+      '<div class="result"><div class="lbl">النص بعد فك التشفير</div>'+
+      '<div class="big" style="font-size:22px">'+esc(text)+'</div></div>'+
+      '<div class="okline">'+pill(ok,ok?'رجعت الرسالة الأصلية بالحرف':'النتيجة مختلفة عن الأصل')+'</div>';
+  }
+
+  $('rsa-gen').addEventListener('click',rsaGen);
+  $('rsa-enc').addEventListener('click',rsaEnc);
+  $('rsa-dec').addEventListener('click',rsaDec);
+
+  /* ================= DES ================= */
+  const des={enc:null,dec:null};
+
+  function cleanHex(v){ return v.toUpperCase().replace(/[^0-9A-F]/g,''); }
+  function desKeyOk(key){ return /^[0-9A-F]{16}$/.test(key); }
+
+  function desEnc(){
+    const key=cleanHex($('des-key').value);
+    const pt=cleanHex($('des-pt').value);
+    if(!desKeyOk(key)){ $('des-enc-out').innerHTML=errBox('المفتاح لازم يكون 16 خانة hex بالظبط (64 بت).'); return; }
+    if(!/^[0-9A-F]{16}$/.test(pt)){ $('des-enc-out').innerHTML=errBox('البلوك لازم يكون 16 خانة hex بالظبط (64 بت).'); return; }
+    const r=DES.encrypt(pt,key);
+    des.enc=r;
+    $('des-ct').value=r.out;
+    $('des-enc-out').innerHTML =
+      '<div class="result"><div class="lbl">البلوك المشفّر (Ciphertext)</div>'+
+      '<div class="big mono">'+hexPair(r.out)+'</div>'+
+      '<div class="lbl" style="margin-top:8px">بالثنائي</div>'+
+      '<div class="mono" style="font-size:12.5px;color:#245040;word-break:break-all">'+KIT.bitsToHex([])+
+      (function(){ let b=''; r.out.split('').forEach(function(c){ b+=parseInt(c,16).toString(2).padStart(4,'0'); }); return b; })()+'</div></div>'+
+      '<div class="kv"><div><span>بعد IP</span><span class="mono">'+hexPair(r.ip)+'</span></div>'+
+      '<div><span>قبل FP</span><span class="mono">'+hexPair(r.swapped)+'</span></div></div>';
+    renderDesTables(r,key,false);
+  }
+
+  function desDec(){
+    const key=cleanHex($('des-key').value);
+    const ct=cleanHex($('des-ct').value);
+    if(!desKeyOk(key)){ $('des-dec-out').innerHTML=errBox('المفتاح لازم يكون 16 خانة hex بالظبط.'); return; }
+    if(!/^[0-9A-F]{16}$/.test(ct)){ $('des-dec-out').innerHTML=errBox('البلوك المشفّر لازم يكون 16 خانة hex بالظبط.'); return; }
+    const r=DES.decrypt(ct,key);
+    des.dec=r;
+    const pt=cleanHex($('des-pt').value);
+    const ok=(pt.length===16)&&(r.out===pt);
+    let bin=''; r.out.split('').forEach(function(c){ bin+=parseInt(c,16).toString(2).padStart(4,'0'); });
+    $('des-dec-out').innerHTML =
+      '<div class="result"><div class="lbl">البلوك بعد فك التشفير (Plaintext)</div>'+
+      '<div class="big mono">'+hexPair(r.out)+'</div>'+
+      '<div class="lbl" style="margin-top:8px">بالثنائي</div>'+
+      '<div class="mono" style="font-size:12.5px;color:#245040;word-break:break-all">'+bin+'</div></div>'+
+      '<div class="okline">'+pill(ok,ok?'رجّع البلوك الأصلي بنفس المفتاح':'مش مطابق للبلوك العادي المكتوب')+'</div>';
+    renderDesTables(r,key,true);
+  }
+
+  function renderDesTables(r,key,isDec){
+    const ksRows=r.keys.map(function(k){
+      return ['<span class="mono">'+k.round+'</span>','<span class="mono">'+k.shift+'</span>',
+              '<span class="mono">'+k.C+'</span>','<span class="mono">'+k.D+'</span>',
+              '<span class="mono" style="color:#0b4f8a;font-weight:700">'+k.Khex+'</span>'];
+    });
+    $('des-ks').innerHTML =
+      tbl(['الجولة','الإزاحة','C (28 بت)','D (28 بت)','المفتاح الفرعي K (48 بت)'],ksRows,'compact')+
+      '<div class="muted" style="margin-top:8px">المفتاح الأصلي: <span class="mono">'+hexPair(key)+'</span> — عدد المفاتيح الفرعية: 16</div>';
+
+    const rRows=r.rounds.map(function(x){
+      return ['<span class="mono">'+x.round+'</span>','<span class="mono">'+hexPair(x.L)+'</span>',
+              '<span class="mono">'+hexPair(x.R)+'</span>','<span class="mono">'+hexPair(x.K)+'</span>',
+              '<span class="mono">'+hexPair(x.newR)+'</span>'];
+    });
+    $('des-rounds').innerHTML =
+      tbl(['الجولة','L (32 بت)','R (32 بت)','K (48 بت)','R الجديد = L ⊕ f(R,K)'],rRows,'compact')+
+      '<div class="muted" style="margin-top:8px">'+(isDec?'في فك التشفير بنستخدم نفس المفاتيح بترتيب مقلوب: K16 أول جولة، K1 آخر جولة.':'بعد الجولة 16 بنبدّل L و R مكان بعض وبعدين FP.')+'</div>';
+
+    const pick=$('des-round-pick');
+    pick.innerHTML='';
+    for(let i=1;i<=16;i++){
+      const o=document.createElement('option'); o.value=String(i); o.textContent='الجولة '+i; pick.appendChild(o);
+    }
+    pick.value='1';
+    pick.onchange=function(){ renderDesDetail(); };
+    renderDesDetail();
+  }
+
+  function renderDesDetail(){
+    const src=des.enc||des.dec;
+    if(!src){ $('des-detail').innerHTML='<p class="muted">اعمل تشفير الأول عشان تشوف تفاصيل الجولات.</p>'; return; }
+    const pick=$('des-round-pick');
+    if(!pick.options.length){ return; }
+    const n=parseInt(pick.value||'1',10);
+    const x=src.rounds[n-1];
+    const boxRows=x.boxes.map(function(b){
+      return ['<span class="mono">S'+b.box+'</span>','<span class="mono">'+b.input+'</span>',
+              '<span class="mono">'+b.row+'</span>','<span class="mono">'+b.col+'</span>',
+              '<span class="mono">'+b.val+'</span>','<span class="mono">'+b.out+'</span>'];
+    });
+    let pbin=''; x.p.split('').forEach(function(c){ pbin+=parseInt(c,16).toString(2).padStart(4,'0'); });
+    $('des-detail').innerHTML =
+      '<div class="kv">'+
+        '<div><span>L الداخل</span><span class="mono">'+hexPair(x.L)+'</span></div>'+
+        '<div><span>R الداخل</span><span class="mono">'+hexPair(x.R)+'</span></div>'+
+        '<div><span>المفتاح الفرعي</span><span class="mono">'+hexPair(x.K)+'</span></div>'+
+      '</div>'+
+      '<h3>1) توسيع E(R) من 32 لـ 48 بت</h3>'+
+      '<div class="mono" style="font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;word-break:break-all">'+hexPair(x.ER)+'</div>'+
+      '<h3>2) XOR مع المفتاح الفرعي</h3>'+
+      '<div class="mono" style="font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;word-break:break-all">'+hexPair(x.x)+'</div>'+
+      '<h3>3) الـ8 صناديق S-boxes (كل 6 بت تدخل، 4 بت تخرج)</h3>'+
+      tbl(['الصندوق','الدخل (6 بت)','الصف','العمود','القيمة','الخرج (4 بت)'],boxRows,'compact')+
+      '<h3>4) الخرج بعد التبديل P</h3>'+
+      '<div class="mono" style="font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;word-break:break-all">'+hexPair(x.p)+'</div>'+
+      '<h3>5) R الجديد = L ⊕ f(R,K)</h3>'+
+      '<div class="result"><div class="lbl">R الجديد</div><div class="big mono" style="font-size:17px">'+hexPair(x.newR)+'</div></div>'+
+      '<p class="muted" style="margin-top:10px">الـ L الجديد = الـ R القديم = <span class="mono">'+hexPair(x.R)+'</span>. الفكرة كلها: كل جولة بتخلط جزء من البيانات مع المفتاح، والـ S-boxes هي اللي بتمنع إن العلاقة تبقى خطية.</p>';
+  }
+
+  $('des-enc').addEventListener('click',desEnc);
+  $('des-dec').addEventListener('click',desDec);
+
+  /* ================= SHA-1 ================= */
+  const sha={r:null};
+
+  function shaRun(){
+    const msg=$('sha-msg').value;
+    const r=SHA1.hash(msg);
+    sha.r=r;
+    const words=r.words.map(function(w){ return w.toString(16).toUpperCase().padStart(8,'0'); });
+    $('sha-out').innerHTML =
+      '<div class="result"><div class="lbl">البصمة — 160 بت / 40 خانة hex</div>'+
+      '<div class="big mono" style="font-size:18px;letter-spacing:1.5px;word-break:break-all">'+hexPair(r.digest.toUpperCase())+'</div>'+
+      '<div class="lbl" style="margin-top:10px">بالثنائي (160 بت)</div>'+
+      '<div class="mono" style="font-size:11.5px;color:#245040;word-break:break-all;line-height:1.7">'+r.digestBin+'</div></div>'+
+      '<div class="kv">'+
+        '<div><span>طول الرسالة</span><span class="mono">'+new TextEncoder().encode(msg).length+' بايت / '+r.bitLen+' بت</span></div>'+
+        '<div><span>عدد البلوكات</span><span class="mono">'+r.blocks.length+' × 512</span></div>'+
+        '<div><span>البصمة</span><span class="mono">40 hex</span></div>'+
+      '</div>'+
+      '<h3>المتغيرات الخمسة H0..H4 (القيم الابتدائية الثابتة)</h3>'+
+      tbl(['H0','H1','H2','H3','H4'],
+        [['<span class="mono">67452301</span>','<span class="mono">EFCDAB89</span>','<span class="mono">98BADCFE</span>',
+          '<span class="mono">10325476</span>','<span class="mono">C3D2E1F0</span>']],'compact')+
+      '<h3>النتيجة النهائية لكل متغير (بعد الجمع)</h3>'+
+      tbl(['H0','H1','H2','H3','H4'],
+        [words.map(function(w){ return '<span class="mono">'+w+'</span>'; })],'compact');
+
+    let padHex=''; r.padded.forEach(function(b){ padHex+=b.toString(16).toUpperCase().padStart(2,'0'); });
+    const zeros=r.padded.length-8-Math.ceil(r.bitLen/8)-1;
+    $('sha-pad').innerHTML =
+      '<div class="kv">'+
+        '<div><span>الطول الأصلي</span><span class="mono">'+r.bitLen+' بت</span></div>'+
+        '<div><span>بت واحد (0x80)</span><span class="mono">1 + 7 أصفار</span></div>'+
+        '<div><span>أصفار مضافة</span><span class="mono">'+zeros+' بايت</span></div>'+
+        '<div><span>الطول النهائي</span><span class="mono">'+r.padded.length*8+' بت</span></div>'+
+      '</div>'+
+      '<div class="mono" style="margin-top:10px;font-size:12.5px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;line-height:1.9">'+
+      padHex.match(/.{1,64}/g).map(function(l,i){ return '<div style="margin-bottom:6px"><span style="color:#8aa3c2;font-family:inherit">بلوك '+(i+1)+'</span><div style="direction:ltr;text-align:left;margin-top:2px">'+l.replace(/(.{8})/g,'$1 ')+'</div></div>'; }).join('')+
+      '</div>'+
+      '<p class="muted" style="margin-top:8px">آخر 16 خانة (8 بايت) هي طول الرسالة الأصلي بالبت مكتوب على 64 بت.</p>';
+
+    const allRounds=r.rounds[0];
+    const rows=allRounds.map(function(x){
+      return ['<span class="mono">'+x.t+'</span>','<span class="mono">'+x.W.toString(16).toUpperCase().padStart(8,'0')+'</span>',
+              '<span class="mono">'+x.K.toString(16).toUpperCase().padStart(8,'0')+'</span>',
+              '<span class="mono">'+x.A.toString(16).toUpperCase().padStart(8,'0')+'</span>',
+              '<span class="mono">'+x.B.toString(16).toUpperCase().padStart(8,'0')+'</span>',
+              '<span class="mono">'+x.C.toString(16).toUpperCase().padStart(8,'0')+'</span>',
+              '<span class="mono">'+x.D.toString(16).toUpperCase().padStart(8,'0')+'</span>',
+              '<span class="mono">'+x.E.toString(16).toUpperCase().padStart(8,'0')+'</span>'];
+    });
+    $('sha-rounds').innerHTML =
+      tbl(['الجولة t','W[t]','K','A','B','C','D','E'],rows,'compact')+
+      '<div class="muted" style="margin-top:8px">الجولات 1–20: f = (B∧C)∨(¬B∧D) — الجولات 21–40 و 61–80: f = B⊕C⊕D — الجولات 41–60: f = (B∧C)∨(B∧D)∨(C∧D).</div>';
+  }
+
+  function shaCompare(){
+    const a=$('sha-a').value, b=$('sha-b').value;
+    const ha=SHA1.hash(a).digest.toUpperCase(), hb=SHA1.hash(b).digest.toUpperCase();
+    const same=ha===hb;
+    $('sha-cmp-out').innerHTML =
+      tbl(['النص','البصمة SHA-1'],[
+        ['<b>'+esc(a)+'</b>','<span class="mono">'+hexPair(ha)+'</span>'],
+        ['<b>'+esc(b)+'</b>','<span class="mono">'+hexPair(hb)+'</span>']
+      ])+
+      '<div class="result" style="background:'+(same?'#f4fbf7':'#fdf1f0')+';border-color:'+(same?'#c8e6d5':'#f3c3bf')+'">'+
+      '<b style="color:'+(same?'#0b5c3a':'#8f1d15')+'">'+(same?'البصمتان متطابقتان — النص لم يتغيّر':'البصمتان مختلفتان — النص تغيّر ولو حرف واحد')+'</b></div>';
+  }
+
+  $('sha-run').addEventListener('click',shaRun);
+  $('sha-cmp').addEventListener('click',shaCompare);
+
+  /* ================= الاختبارات ================= */
+  function runTests(){
+    const des1=DES.encrypt('0123456789ABCDEF','133457799BBCDFF1');
+    const des2=DES.decrypt('85E813540F0AB405','133457799BBCDFF1');
+    const k=RSA.buildKeys(1009,1013,65537);
+    const enc=RSA.encryptText('HI',k);
+    const dec=RSA.decryptRows(enc.rows,k).map(function(r){ return r.ch; }).join('');
+    const tests=[
+      {name:'DES تشفير — المفتاح 133457799BBCDFF1 والبلوك 0123456789ABCDEF',
+       got:des1.out, want:'85E813540F0AB405'},
+      {name:'DES فك التشفير — نفس المفتاح',
+       got:des2.out, want:'0123456789ABCDEF'},
+      {name:'SHA-1("abc")',
+       got:SHA1.hash('abc').digest.toUpperCase(), want:'A9993E364706816ABA3E25717850C26C9CD0D89D'},
+      {name:'SHA-1("") — رسالة فاضية',
+       got:SHA1.hash('').digest.toUpperCase(), want:'DA39A3EE5E6B4B0D3255BFEF95601890AFD80709'},
+      {name:'SHA-1 لرسالة 56 بايت (بلوك واحد + بلوك إضافي)',
+       got:SHA1.hash('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq').digest.toUpperCase(),
+       want:'84983E441C3BD26EBAAE4AA1F95129E5E54670F1'},
+      {name:'RSA — فك التشفير يرجّع النص الأصلي "HI"',
+       got:dec, want:'HI'},
+      {name:'RSA — e × d ≡ 1 (mod φ)',
+       got:String((k.e*k.d)%k.phi), want:'1'}
+    ];
+    let pass=0;
+    const rows=tests.map(function(t){
+      const ok=t.got===t.want; if(ok) pass++;
+      return ['<span class="l wrap">'+t.name+'</span>',
+              '<div class="hash mono">'+t.want+'</div>',
+              '<div class="hash mono">'+t.got+'</div>',
+              pill(ok,ok?'مطابق':'غير مطابق')];
+    });
+    $('tests-out').innerHTML =
+      '<div class="result" style="background:'+(pass===tests.length?'#f4fbf7':'#fdf1f0')+'">'+
+      '<b style="font-size:17px;color:'+(pass===tests.length?'#0b5c3a':'#8f1d15')+'">'+pass+' / '+tests.length+' اختبار ناجح</b>'+
+      '<div class="muted" style="margin-top:4px">القيم المتوقعة مأخوذة من مواصفات DES (FIPS 46-3) و SHA-1 (FIPS 180-4).</div></div>'+
+      tbl(['الاختبار','المتوقع','اللي طلع من التنفيذ','الحالة'],rows,'tall');
+  }
+  $('run-tests').addEventListener('click',runTests);
+
+  /* ================= أسئلة الشفوي ================= */
+  const qa=[
+    ['إيه الفرق بين التشفير المتماثل وغير المتماثل؟',
+     'المتماثل (DES) مفتاح واحد للاتنين، سريع، بس لازم توصّل المفتاح للطرف التاني بأمان. غير المتماثل (RSA) مفتاحين: عام للجميع وخاص لصاحبه، فمفيش مشكلة توزيع مفاتيح، بس أبطأ بكتير عشان الأعداد الكبيرة.'],
+    ['ليه RSA آمن؟',
+     'لأن صعوبة استخراج المفتاح الخاص بتساوي صعوبة تحليل n لعواملها الأولية. مع n بطول 2048 بت العملية دي مستحيلة عمليًا.'],
+    ['ليه بنختار e = 65537؟',
+     'لأنه عدد أولي، وأولي مع أي φ(n) تقريبًا، وتمثيله الثنائي فيه بتين بس (10000000000000001) فالضرب المربّع المتكرر بيخلص بسرعة.'],
+    ['DES بيشتغل على بلوك قد إيه؟ ومفتاحه؟',
+     'بلوك 64 بت، ومفتاح 64 بت لكن 8 بت منهم parity فالفعّال 56 بت. عشان كده اتكسر بالقوة الغاشمة (2^56 محاولة).'],
+    ['إيه وظيفة S-boxes في DES؟',
+     'هي التحويل الوحيد غير الخطي. بتاخد 6 بت وتطلع 4 بت. من غيرها DES كله هيبقى تبديلات و XOR، أي عملية خطية يقدر أي حد يحلّها بالجبر.'],
+    ['ليه SHA-1 مش تشفير؟',
+     'مفيش مفتاح ومفيش عملية عكسية. البصمة 160 بت بتمثل رسالة أي طول، فمستحيل ترجع من 160 بت لرسالة أصلية. المفروض تمنع التصادم، مش تخفي المحتوى.'],
+    ['إزاي بنتحقق من رسالة بـ SHA-1؟',
+     'بنحسب بصمة الرسالة اللي وصلت، ونقارنها بالبصمة اللي معانا. لو متساويتين يبقى الرسالة ما اتغيرتش. أي تغيير ولو حرف بيغيّر البصمة كلها.'],
+    ['ليه بنعمل padding في SHA-1؟',
+     'عشان الخوارزمية بتشتغل على بلوكات 512 بت. الـ padding بيضمن إن آخر 64 بت فيها الطول الأصلي، وإن الرسائل القصيرة ما تتلخبطش مع بعضها.'],
+    ['لو غيّرت حرف واحد في الرسالة، البصمة بتتغير قد إيه؟',
+     'بتتغير كلها تقريبًا. ده اسمه effect avalanche. جرّب في التطبيق: غيّر حرف في خانات التحقق وشوف الفرق.']
+  ];
+  $('qa').innerHTML=qa.map(function(x){
+    return '<details class="qa"><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>';
+  }).join('');
+
+  /* ================= خطوط التحقق ================= */
+  function vline(ok,what,detail){
+    return '<div class="verify-line"><span class="what">'+what+'</span>'+pill(ok,ok?'مطابق':'غير مطابق')+'</div>'+
+           '<div class="vd">'+detail+'</div>';
+  }
+  function renderVerify(){
+    const k=RSA.buildKeys(1009,1013,65537);
+    const e1=RSA.encryptText('HI',k);
+    const back=RSA.decryptRows(e1.rows,k).map(function(r){ return r.ch; }).join('');
+    $('verify-rsa').innerHTML=
+      vline(back==='HI','RSA — دورة كاملة: تشفير «HI» ثم فك التشفير',
+        'الناتج بعد الفك: <span class="mono">'+esc(back)+'</span> — المطلوب: <span class="mono">HI</span>. '+
+        'المفاتيح: <span class="mono">p=1009</span>، <span class="mono">q=1013</span>، <span class="mono">n=1022117</span>، '+
+        '<span class="mono">φ=1020096</span>، <span class="mono">e=65537</span>، <span class="mono">d=832193</span>.');
+
+    const dv=DES.encrypt('0123456789ABCDEF','133457799BBCDFF1').out;
+    const ok=dv==='85E813540F0AB405';
+    $('verify-des').innerHTML=
+      vline(ok,'DES — المفتاح <span class="mono">133457799BBCDFF1</span> والبلوك <span class="mono">0123456789ABCDEF</span>',
+        'الناتج: <span class="mono">'+hexPair(dv)+'</span> — المتوقع من المواصفة: <span class="mono">85E81354 0F0AB405</span>. '+
+        'ده أشهر test vector في مواصفة DES (FIPS 46-3).');
+
+    const sv=SHA1.hash('abc').digest.toUpperCase();
+    const ok2=sv==='A9993E364706816ABA3E25717850C26C9CD0D89D';
+    $('verify-sha1').innerHTML=
+      vline(ok2,'SHA-1("abc")',
+        'البصمة: <span class="mono">'+hexPair(sv)+'</span> — المتوقع من المواصفة: <span class="mono">A9993E36 4706816A BA3E2571 7850C26C 9CD0D89D</span> '+
+        '(FIPS 180-4).');
+  }
+
+  /* ================= تشغيل أولي ================= */
+  rsaGen(); rsaEnc(); rsaDec();
+  desEnc(); desDec();
+  shaRun(); shaCompare();
+  runTests(); renderVerify();
+})();
+
+</script>
+</body>
+</html>
